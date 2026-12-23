@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="bn" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ভোকালিস বাংলা স্টুডিও — AI ভয়েস ক্রিয়েটর ও ভয়েস ক্লোনিং</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans Bengali & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Bengali"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#05070c',
+                            900: '#0a0e17',
+                            850: '#101624',
+                            800: '#171f33',
+                            700: '#232e4a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #05070c;
+            color: #e2e8f0;
+            font-family: 'Noto Sans Bengali', 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        /* Glassmorphism Effects */
+        .glass {
+            background: rgba(16, 22, 36, 0.72);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+        }
+        .glass-card {
+            background: rgba(23, 31, 51, 0.55);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        /* Custom Range Sliders */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #1e293b;
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(99, 102, 241, 0.65);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.18);
+        }
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0a0e17; }
+        ::-webkit-scrollbar-thumb { background: #232e4a; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3b4b70; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Ambient Background Glows -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+        <div class="absolute -top-40 -left-40 w-[32rem] h-[32rem] bg-indigo-600/15 rounded-full blur-[130px]"></div>
+        <div class="absolute bottom-0 right-0 w-[34rem] h-[34rem] bg-purple-600/12 rounded-full blur-[150px]"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[28rem] h-[28rem] bg-cyan-600/5 rounded-full blur-[140px]"></div>
+    </div>
+
+    <!-- Top Navigation Header -->
+    <header class="glass sticky top-0 z-40 border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Brand -->
+            <div class="flex items-center gap-3 shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/25">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                        <path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold text-white leading-tight tracking-tight">ভোকালিস বাংলা স্টুডিও</h1>
+                    <p class="text-[11px] text-indigo-300 font-medium hidden sm:block">AI ভয়েস ক্রিয়েটর ও ভয়েস ক্লোনিং</p>
+                </div>
+            </div>
+
+            <!-- Right Status & Credit Indicator -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-xs text-emerald-300 font-semibold shadow-[0_0_15px_rgba(16,185,129,0.28)]">
+                    <span class="text-sm leading-none">∞</span>
+                    <span>আনলিমিটেড</span>
+                </div>
+                <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-300">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span class="hidden md:inline">ইঞ্জিন প্রস্তুত</span>
+                </div>
+
+                <!-- Auth Header Button (When Logged Out) -->
+                <button id="headerLoginBtn" onclick="openAuthModal('login')"
+                    class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-lg shadow-indigo-500/25 transition-all">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
+                    </svg>
+                    <span>লগইন</span>
+                </button>
+
+                <!-- User Profile Dropdown (When Logged In) -->
+                <div id="userProfileWrapper" class="relative hidden">
+                    <button id="profileMenuBtn" onclick="toggleProfileDropdown()"
+                        class="flex items-center gap-2 pl-2 pr-3 py-1 rounded-full glass-card border border-indigo-500/30 hover:border-indigo-400/60 transition-all">
+                        <div id="headerAvatar" class="w-7 h-7 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-xs font-bold text-white">
+                            ব্য
+                        </div>
+                        <span id="headerUserName" class="text-xs font-semibold text-white max-w-[100px] sm:max-w-[140px] truncate">ব্যবহারকারী</span>
+                        <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+
+                    <!-- Dropdown Menu -->
+                    <div id="profileDropdown" class="hidden absolute right-0 mt-2 w-64 glass rounded-2xl p-4 shadow-2xl border border-white/10 z-50 space-y-3">
+                        <div class="border-b border-white/10 pb-3 space-y-1">
+                            <p id="dropdownUserName" class="text-sm font-bold text-white truncate">নাম</p>
+                            <p id="dropdownUserEmail" class="text-xs text-indigo-300 truncate">email@gmail.com</p>
+                            <p id="dropdownUserPhone" class="text-xs text-slate-400">ফোন: যোগ করা হয়নি</p>
+                        </div>
+                        <button onclick="handleLogout()"
+                            class="w-full flex items-center justify-center gap-2 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/25 text-xs font-semibold transition-all">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                            </svg>
+                            <span>লগআউট</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Notification Toast (No alert()) -->
+        <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
+            <div class="glass px-4 py-3 rounded-xl shadow-2xl border border-indigo-500/35 flex items-center gap-2.5 text-sm text-white">
+                <span id="toastDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                <span id="toastMsg">বার্তা</span>
+            </div>
+        </div>
+
+        <!-- Tabbed Studio Navigation -->
+        <div class="flex justify-center sm:justify-start">
+            <nav class="glass p-1.5 rounded-2xl inline-flex items-center gap-1.5 border border-white/10" aria-label="স্টুডিও নেভিগেশন">
+                <button id="tabBtnTTS" onclick="switchTab('tts')"
+                    class="flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg shadow-indigo-500/25">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+                    </svg>
+                    <span>টেক্সট-টু-স্পিচ (TTS)</span>
+                </button>
+                <button id="tabBtnClone" onclick="switchTab('clone')"
+                    class="flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-white/5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/>
+                    </svg>
+                    <span>ভয়েস ক্লোনিং (Voice Clone)</span>
+                    <span id="clonedCountBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-500/30">০</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- ==================== TAB 1: TEXT-TO-SPEECH (TTS) ==================== -->
+        <div id="tabContentTTS" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Left Column (8 cols): Editor, Samples, Waveform & History -->
+            <div class="lg:col-span-8 space-y-6">
+
+                <!-- Text Input Card -->
+                <section class="glass rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/5 pb-3">
+                        <h2 class="text-base font-semibold text-white flex items-center gap-2">
+                            <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                            </svg>
+                            আপনার স্ক্রিপ্ট লিখুন
+                        </h2>
+                        <!-- Quick Sample Buttons -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs text-slate-400">নমুনা:</span>
+                            <button onclick="loadSample('story')" class="text-xs px-3 py-1.5 rounded-lg bg-obsidian-800 hover:bg-indigo-600/30 hover:text-indigo-200 border border-white/10 transition-all">
+                                গল্পের বর্ণনা
+                            </button>
+                            <button onclick="loadSample('news')" class="text-xs px-3 py-1.5 rounded-lg bg-obsidian-800 hover:bg-indigo-600/30 hover:text-indigo-200 border border-white/10 transition-all">
+                                সংবাদ পাঠ
+                            </button>
+                            <button onclick="loadSample('promo')" class="text-xs px-3 py-1.5 rounded-lg bg-obsidian-800 hover:bg-indigo-600/30 hover:text-indigo-200 border border-white/10 transition-all">
+                                বিজ্ঞাপন/প্রোমো
+                            </button>
+                            <button onclick="clearScript()" class="text-xs px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/20 transition-all">
+                                মুছে ফেলুন
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Script Textarea -->
+                    <textarea id="scriptInput" rows="7"
+                        placeholder="এখানে বাংলা অথবা ইংরেজিতে আপনার লেখা টাইপ করুন বা পেস্ট করুন... উদাহরণ: নমস্কার, ভোকালিস বাংলা স্টুডিওতে আপনাকে স্বাগতম!"
+                        class="w-full bg-obsidian-950/75 border border-white/10 focus:border-indigo-500/70 focus:ring-2 focus:ring-indigo-500/20 rounded-xl p-4 text-base text-slate-100 placeholder-slate-500 resize-y outline-none transition-all leading-relaxed"></textarea>
+
+                    <!-- Counter Info Footer -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs pt-1">
+                        <div class="flex items-center gap-3 text-slate-400">
+                            <span id="langBadge" class="px-2.5 py-1 rounded-md bg-obsidian-800 text-indigo-300 border border-white/5">ভাষা: অটো-ডিটেক্ট</span>
+                            <span id="wordCounter">০ শব্দ</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="font-medium text-slate-400">
+                                <span id="charCounter" class="text-indigo-400">০</span>
+                                <span>অক্ষর</span>
+                            </span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Waveform Visualizer & Playback Controls Card -->
+                <section class="glass rounded-2xl p-5 sm:p-6 shadow-2xl border border-indigo-500/20 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div class="flex items-center gap-2">
+                            <span id="statusIndicator" class="w-2 h-2 rounded-full bg-slate-500"></span>
+                            <span id="statusText" class="font-medium text-slate-300">প্রস্তুত — ভয়েস প্লে করার জন্য নিচের বাটনে ক্লিক করুন</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="activeVoiceTypeBadge" class="hidden px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-500/30 font-semibold text-[11px]">ক্লোনড ভয়েস</span>
+                            <span id="activeVoiceBadge" class="text-indigo-300 truncate max-w-[200px]">ডিফল্ট ভয়েস</span>
+                        </div>
+                    </div>
+
+                    <!-- Responsive Canvas Waveform Visualizer -->
+                    <div class="w-full h-24 rounded-xl bg-obsidian-950/80 border border-white/5 overflow-hidden relative flex items-center justify-center">
+                        <canvas id="waveformCanvas" class="w-full h-full block"></canvas>
+                    </div>
+
+                    <!-- Playback Action Buttons -->
+                    <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3 pt-1">
+                        <button id="playBtn" onclick="generateAndPlay()"
+                            class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-600 hover:from-indigo-500 hover:to-purple-500 text-white font-semibold text-sm shadow-lg shadow-indigo-500/25 active:scale-[0.98] transition-all">
+                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                            <span>ভয়েস তৈরি ও প্লে করুন</span>
+                        </button>
+                        <button id="pauseBtn" onclick="togglePauseResume()" disabled
+                            class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 border border-white/10 text-sm font-medium transition-all">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6"/>
+                            </svg>
+                            <span id="pauseBtnText">বিরতি</span>
+                        </button>
+                        <button id="stopBtn" onclick="stopSpeech()" disabled
+                            class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 disabled:opacity-40 disabled:cursor-not-allowed text-rose-300 border border-rose-500/25 text-sm font-medium transition-all">
+                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                            <span>থামান</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- History Section (ইতিহাস) -->
+                <section class="glass rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4">
+                    <div class="flex items-center justify-between border-b border-white/5 pb-3">
+                        <h2 class="text-base font-semibold text-white flex items-center gap-2">
+                            <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            ইতিহাস (সাম্প্রতিক ভয়েসসমূহ)
+                        </h2>
+                        <button onclick="clearHistory()" class="text-xs text-rose-300 hover:text-rose-200 px-2.5 py-1 rounded-lg bg-rose-500/10 border border-rose-500/20 transition-colors">
+                            সব মুছুন
+                        </button>
+                    </div>
+                    <div id="historyContainer" class="space-y-3 max-h-80 overflow-y-auto pr-1">
+                        <!-- Dynamically populated -->
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Column (4 cols): Voice Selection, Style Presets & Sliders -->
+            <div class="lg:col-span-4 space-y-6">
+
+                <!-- Voice Settings Panel -->
+                <aside class="glass rounded-2xl p-5 sm:p-6 shadow-2xl space-y-6 sticky top-24">
+                    <div class="flex items-center justify-between border-b border-white/5 pb-3">
+                        <h2 class="text-base font-semibold text-white flex items-center gap-2">
+                            <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+                            </svg>
+                            ভয়েস সেটিংস
+                        </h2>
+                        <button onclick="resetSettings()" class="text-xs text-indigo-400 hover:text-indigo-300">রিসেট</button>
+                    </div>
+
+                    <!-- Voice Selector Dropdown -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label for="voiceSelect" class="block text-xs font-medium text-slate-300">ভয়েস নির্বাচন করুন</label>
+                            <button onclick="switchTab('clone')" class="text-[11px] text-purple-300 hover:text-purple-200 underline underline-offset-2">+ নতুন ক্লোন</button>
+                        </div>
+                        <select id="voiceSelect" class="w-full bg-obsidian-950/90 border border-white/10 focus:border-indigo-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 outline-none transition-all">
+                            <option value="">ভয়েস লোড হচ্ছে...</option>
+                        </select>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            আপনার তৈরি করা <span class="text-purple-300 font-medium">ক্লোনড ভয়েস</span> ও বাংলা ভয়েস (<code class="text-indigo-300">bn-BD / bn-IN</code>) সবার উপরে দেখানো হবে।
+                        </p>
+                    </div>
+
+                    <!-- Voice Style Presets -->
+                    <div class="space-y-2.5">
+                        <label class="block text-xs font-medium text-slate-300">ভয়েস স্টাইল প্রিসেট</label>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button onclick="applyStyle('storyteller')" data-style="storyteller" class="style-btn px-3 py-2.5 rounded-xl text-xs font-medium glass-card border border-white/10 hover:border-indigo-500/50 text-slate-200 transition-all text-center">
+                                📖 গল্পকার
+                            </button>
+                            <button onclick="applyStyle('serious')" data-style="serious" class="style-btn px-3 py-2.5 rounded-xl text-xs font-medium glass-card border border-white/10 hover:border-indigo-500/50 text-slate-200 transition-all text-center">
+                                🎙️ গম্ভীর
+                            </button>
+                            <button onclick="applyStyle('cheerful')" data-style="cheerful" class="style-btn px-3 py-2.5 rounded-xl text-xs font-medium glass-card border border-white/10 hover:border-indigo-500/50 text-slate-200 transition-all text-center">
+                                😊 হাসিখুশি
+                            </button>
+                            <button onclick="applyStyle('fast')" data-style="fast" class="style-btn px-3 py-2.5 rounded-xl text-xs font-medium glass-card border border-white/10 hover:border-indigo-500/50 text-slate-200 transition-all text-center">
+                                ⚡ দ্রুতগতি
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Speed Slider (গতি) -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between text-xs">
+                            <label for="rateSlider" class="text-slate-300 font-medium">গতি (Speed)</label>
+                            <span id="rateLabel" class="font-mono text-indigo-300 bg-indigo-500/10 px-2 py-0.5 rounded">১.০x</span>
+                        </div>
+                        <input id="rateSlider" type="range" min="0.5" max="2.0" step="0.1" value="1.0" class="w-full">
+                        <div class="flex justify-between text-[10px] text-slate-500">
+                            <span>ধীর (০.৫x)</span><span>স্বাভাবিক (১.০x)</span><span>দ্রুত (২.০x)</span>
+                        </div>
+                    </div>
+
+                    <!-- Pitch Slider (স্বর/পিচ) -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between text-xs">
+                            <label for="pitchSlider" class="text-slate-300 font-medium">স্বর / পিচ (Pitch)</label>
+                            <span id="pitchLabel" class="font-mono text-purple-300 bg-purple-500/10 px-2 py-0.5 rounded">১.০</span>
+                        </div>
+                        <input id="pitchSlider" type="range" min="0.5" max="2.0" step="0.1" value="1.0" class="w-full">
+                        <div class="flex justify-between text-[10px] text-slate-500">
+                            <span>ভারী (০.৫)</span><span>স্বাভাবিক (১.০)</span><span>চিকন/উঁচু (২.০)</span>
+                        </div>
+                    </div>
+
+                    <!-- Stability / Volume Slider (স্থিরতা/ভলিউম) -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between text-xs">
+                            <label for="volumeSlider" class="text-slate-300 font-medium">স্থিরতা / ভলিউম</label>
+                            <span id="volumeLabel" class="font-mono text-cyan-300 bg-cyan-500/10 px-2 py-0.5 rounded">১০০%</span>
+                        </div>
+                        <input id="volumeSlider" type="range" min="0.1" max="1.0" step="0.05" value="1.0" class="w-full">
+                        <div class="flex justify-between text-[10px] text-slate-500">
+                            <span>নরম (১০%)</span><span>মাঝারি (৫০%)</span><span>পূর্ণ (১০০%)</span>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 2: VOICE CLONING (ভয়েস ক্লোনিং) ==================== -->
+        <div id="tabContentClone" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Left Column (7 cols): Voice Clone Creator Form -->
+            <div class="lg:col-span-7 space-y-6">
+                <section class="glass rounded-2xl p-5 sm:p-6 shadow-2xl space-y-5">
+                    <div class="border-b border-white/5 pb-3">
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-lg bg-purple-500/20 text-purple-300 flex items-center justify-center">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/>
+                                </svg>
+                            </span>
+                            নতুন ভয়েস ক্লোন তৈরি করুন
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-1">অডিও স্যাম্পল আপলোড করুন অথবা সরাসরি মাইক্রোফোন দিয়ে রেকর্ড করে কাস্টম ভয়েস প্রোফাইল তৈরি করুন।</p>
+                    </div>
+
+                    <!-- Voice Name -->
+                    <div class="space-y-2">
+                        <label for="cloneNameInput" class="block text-xs font-semibold text-slate-200">ভয়েসের নাম <span class="text-rose-400">*</span></label>
+                        <input id="cloneNameInput" type="text" maxlength="40"
+                            placeholder="উদাহরণ: আমার কণ্ঠ, গল্পের দাদু, সংবাদ পাঠক"
+                            class="w-full bg-obsidian-950/80 border border-white/10 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition-all">
+                    </div>
+
+                    <!-- Audio Sample Upload / Drag & Drop OR Microphone Recorder -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-semibold text-slate-200">অডিও স্যাম্পল (আপলোড অথবা মাইক্রোফোন রেকর্ড)</label>
+                        <div id="dropZone"
+                            class="border-2 border-dashed border-white/15 hover:border-purple-500/60 bg-obsidian-950/50 rounded-2xl p-5 text-center transition-all space-y-4">
+                            <div class="flex flex-col items-center gap-1">
+                                <svg class="w-8 h-8 text-purple-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                                </svg>
+                                <p class="text-sm text-slate-200 font-medium">অডিও ফাইল এখানে টেনে আনুন (Drag & Drop)</p>
+                                <p class="text-[11px] text-slate-400">সমর্থিত ফরম্যাট: MP3, WAV, M4A</p>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-center gap-3">
+                                <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-white/10 text-xs font-semibold text-white transition-all">
+                                    📁 ফাইল নির্বাচন করুন
+                                    <input id="audioFileInput" type="file" accept="audio/*,.mp3,.wav,.m4a" class="hidden" onchange="handleAudioUpload(event)">
+                                </label>
+                                <button id="recordBtn" type="button" onclick="toggleMicRecording()"
+                                    class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-semibold text-rose-300 transition-all">
+                                    <span id="recordDot" class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                                    <span id="recordBtnLabel">মাইক্রোফোন রেকর্ড শুরু করুন</span>
+                                    <span id="recordTimer" class="hidden font-mono text-rose-200 bg-rose-500/20 px-1.5 py-0.5 rounded">00:00</span>
+                                </button>
+                            </div>
+
+                            <!-- Uploaded / Recorded Preview Player -->
+                            <div id="samplePreviewBox" class="hidden pt-3 border-t border-white/5 space-y-2 text-left">
+                                <div class="flex items-center justify-between text-xs">
+                                    <span id="sampleFileName" class="text-emerald-300 font-medium truncate max-w-[260px]">স্যাম্পল প্রস্তুত</span>
+                                    <button type="button" onclick="clearAudioSample()" class="text-rose-300 hover:text-rose-200 text-[11px]">মুছুন</button>
+                                </div>
+                                <audio id="sampleAudioPlayer" controls class="w-full h-9"></audio>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Voice Characteristics (Tone, Pitch, Speed) -->
+                    <div class="glass-card rounded-2xl p-4 space-y-4">
+                        <h3 class="text-xs font-semibold text-indigo-300">ভয়েসের বৈশিষ্ট্য নির্ধারণ করুন</h3>
+
+                        <!-- Tone Selector -->
+                        <div class="space-y-2">
+                            <label class="block text-xs text-slate-300">কণ্ঠের ধরণ (Tone)</label>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                <button type="button" onclick="selectCloneTone('গম্ভীর')" data-tone="গম্ভীর" class="tone-btn px-3 py-2 rounded-xl text-xs font-medium bg-purple-600/25 border border-purple-500 text-purple-200 transition-all">গম্ভীর</button>
+                                <button type="button" onclick="selectCloneTone('প্রাণবন্ত')" data-tone="প্রাণবন্ত" class="tone-btn px-3 py-2 rounded-xl text-xs font-medium bg-obsidian-900 border border-white/10 text-slate-300 hover:border-purple-500/50 transition-all">প্রাণবন্ত</button>
+                                <button type="button" onclick="selectCloneTone('শান্ত')" data-tone="শান্ত" class="tone-btn px-3 py-2 rounded-xl text-xs font-medium bg-obsidian-900 border border-white/10 text-slate-300 hover:border-purple-500/50 transition-all">শান্ত</button>
+                                <button type="button" onclick="selectCloneTone('নাটকীয়')" data-tone="নাটকীয়" class="tone-btn px-3 py-2 rounded-xl text-xs font-medium bg-obsidian-900 border border-white/10 text-slate-300 hover:border-purple-500/50 transition-all">নাটকীয়</button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="space-y-1.5">
+                                <div class="flex justify-between text-xs">
+                                    <label for="clonePitchSlider" class="text-slate-300">স্বর / পিচ (Pitch)</label>
+                                    <span id="clonePitchLabel" class="font-mono text-purple-300">০.৯</span>
+                                </div>
+                                <input id="clonePitchSlider" type="range" min="0.5" max="2.0" step="0.1" value="0.9" class="w-full">
+                            </div>
+                            <div class="space-y-1.5">
+                                <div class="flex justify-between text-xs">
+                                    <label for="cloneRateSlider" class="text-slate-300">গতি (Speed)</label>
+                                    <span id="cloneRateLabel" class="font-mono text-indigo-300">০.৯x</span>
+                                </div>
+                                <input id="cloneRateSlider" type="range" min="0.5" max="2.0" step="0.1" value="0.9" class="w-full">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Consent Checkbox -->
+                    <label class="flex items-start gap-3 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 cursor-pointer">
+                        <input id="cloneConsent" type="checkbox" class="mt-1 w-4 h-4 accent-purple-500 rounded shrink-0">
+                        <span class="text-xs text-amber-100/90 leading-relaxed">
+                            সম্মতি নিশ্চিতকরণ: আমি নিশ্চিত করছি যে এই কণ্ঠটি আমার নিজের বা এটি ব্যবহারের অনুমতি আমার আছে।
+                        </span>
+                    </label>
+
+                    <!-- Multi-step Cloning Progress Box -->
+                    <div id="cloningProgressBox" class="hidden glass-card rounded-xl p-4 border border-purple-500/30 space-y-3">
+                        <div class="flex items-center justify-between text-xs">
+                            <span id="cloningStepText" class="text-purple-200 font-semibold">অডিও বিশ্লেষণ করা হচ্ছে...</span>
+                            <span id="cloningPercent" class="font-mono text-indigo-300">০%</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-obsidian-950 overflow-hidden">
+                            <div id="cloningProgressBar" class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-400 transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button id="createCloneBtn" onclick="startVoiceCloning()"
+                        class="w-full py-3.5 rounded-xl bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-sm shadow-lg shadow-purple-500/25 active:scale-[0.99] transition-all">
+                        ভয়েস ক্লোন তৈরি করুন
+                    </button>
+
+                    <!-- Honest Technical Prototype Note -->
+                    <div class="rounded-xl p-3.5 bg-cyan-500/10 border border-cyan-500/25 text-xs text-cyan-100/90 leading-relaxed">
+                        <strong class="text-cyan-300 block mb-1">ℹ️ গুরুত্বপূর্ণ নোট (ক্লায়েন্ট-সাইড প্রোটোটাইপ):</strong>
+                        এই ডেমো সংস্করণটি সম্পূর্ণ ব্রাউজার-ভিত্তিক হওয়ায় এটি Web Speech API-এর পিচ, গতি ও টোন ম্যাপিং ব্যবহার করে ভয়েস ক্লোনিং প্রোফাইল সিমুলেট করে। আসল নিউরাল (True Neural) ভয়েস ক্লোনিংয়ের জন্য ভবিষ্যতে একটি ব্যাকএন্ড AI API (যেমন ElevenLabs বা XTTS) যুক্ত করতে হবে।
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Column (5 cols): Saved Cloned Voices List -->
+            <div class="lg:col-span-5 space-y-6">
+                <section class="glass rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4 sticky top-24">
+                    <div class="flex items-center justify-between border-b border-white/5 pb-3">
+                        <h2 class="text-base font-semibold text-white flex items-center gap-2">
+                            <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4"/>
+                            </svg>
+                            সংরক্ষিত ক্লোনড ভয়েসসমূহ
+                        </h2>
+                        <span id="savedClonesLabel" class="text-xs px-2.5 py-0.5 rounded-full bg-purple-500/15 text-purple-200 border border-purple-500/25">০ টি</span>
+                    </div>
+
+                    <div id="savedClonesContainer" class="space-y-3 max-h-[540px] overflow-y-auto pr-1">
+                        <!-- Dynamically populated -->
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/5 py-4 text-center text-xs text-slate-400">
+        কোনো ক্রেডিট বা লিমিট নেই — সম্পূর্ণ আনলিমিটেড ভয়েস জেনারেট করুন।
+    </footer>
+
+    <!-- ==================== AUTH MODAL (লগইন ও অ্যাকাউন্ট তৈরি) ==================== -->
+    <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="glass w-full max-w-md rounded-3xl p-6 sm:p-7 shadow-2xl border border-white/10 relative space-y-5">
+            <!-- Close Button -->
+            <button onclick="closeAuthModal()" title="বন্ধ করুন"
+                class="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+
+            <!-- Modal Header -->
+            <div class="text-center space-y-1">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/30 mb-3">
+                    <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                        <path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/>
+                    </svg>
+                </div>
+                <h2 class="text-xl font-bold text-white">ভোকালিস বাংলা স্টুডিও</h2>
+                <p class="text-xs text-slate-400">আপনার অ্যাকাউন্টে প্রবেশ করুন অথবা নতুন অ্যাকাউন্ট তৈরি করুন</p>
+            </div>
+
+            <!-- Auth Tabs -->
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-obsidian-950/80 border border-white/10">
+                <button id="authTabLogin" onclick="switchAuthTab('login')"
+                    class="py-2 rounded-xl text-sm font-semibold transition-all bg-indigo-600 text-white shadow">
+                    লগইন
+                </button>
+                <button id="authTabSignup" onclick="switchAuthTab('signup')"
+                    class="py-2 rounded-xl text-sm font-semibold transition-all text-slate-400 hover:text-white">
+                    অ্যাকাউন্ট তৈরি করুন
+                </button>
+            </div>
+
+            <!-- Error / Success Banner -->
+            <div id="authMessageBox" class="hidden rounded-xl p-3 text-xs font-medium border"></div>
+
+            <!-- Login Form -->
+            <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                <div class="space-y-1.5">
+                    <label for="loginEmail" class="block text-xs font-medium text-slate-300">জিমেইল / ইমেইল</label>
+                    <input id="loginEmail" type="email" required placeholder="example@gmail.com"
+                        class="w-full bg-obsidian-950/80 border border-white/10 focus:border-indigo-500 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none">
+                </div>
+                <div class="space-y-1.5">
+                    <label for="loginPassword" class="block text-xs font-medium text-slate-300">পাসওয়ার্ড</label>
+                    <div class="relative">
+                        <input id="loginPassword" type="password" required placeholder="••••••••"
+                            class="w-full bg-obsidian-950/80 border border-white/10 focus:border-indigo-500 rounded-xl px-4 py-2.5 pr-11 text-sm text-white placeholder-slate-500 outline-none">
+                        <button type="button" onclick="togglePasswordVisibility('loginPassword', this)"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs">
+                            দেখুন
+                        </button>
+                    </div>
+                </div>
+                <button id="loginSubmitBtn" type="submit"
+                    class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 transition-all">
+                    লগইন করুন
+                </button>
+            </form>
+
+            <!-- Signup Form -->
+            <form id="signupForm" onsubmit="handleSignupSubmit(event)" class="hidden space-y-3.5">
+                <div class="space-y-1">
+                    <label for="signupName" class="block text-xs font-medium text-slate-300">পুরো নাম</label>
+                    <input id="signupName" type="text" required placeholder="আপনার পুরো নাম লিখুন"
+                        class="w-full bg-obsidian-950/80 border border-white/10 focus:border-purple-500 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none">
+                </div>
+                <div class="space-y-1">
+                    <label for="signupEmail" class="block text-xs font-medium text-slate-300">জিমেইল / ইমেইল</label>
+                    <input id="signupEmail" type="email" required placeholder="example@gmail.com"
+                        class="w-full bg-obsidian-950/80 border border-white/10 focus:border-purple-500 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none">
+                </div>
+                <div class="space-y-1">
+                    <label for="signupPhone" class="block text-xs font-medium text-slate-300">ফোন নাম্বার</label>
+                    <input id="signupPhone" type="tel" required placeholder="01XXXXXXXXX"
+                        class="w-full bg-obsidian-950/80 border border-white/10 focus:border-purple-500 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none">
+                </div>
+                <div class="space-y-1">
+                    <label for="signupPassword" class="block text-xs font-medium text-slate-300">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
+                    <div class="relative">
+                        <input id="signupPassword" type="password" required minlength="6" placeholder="কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড"
+                            class="w-full bg-obsidian-950/80 border border-white/10 focus:border-purple-500 rounded-xl px-4 py-2.5 pr-11 text-sm text-white placeholder-slate-500 outline-none">
+                        <button type="button" onclick="togglePasswordVisibility('signupPassword', this)"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs">
+                            দেখুন
+                        </button>
+                    </div>
+                </div>
+                <button id="signupSubmitBtn" type="submit"
+                    class="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-sm shadow-lg shadow-purple-500/25 transition-all">
+                    অ্যাকাউন্ট তৈরি করুন
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Firebase Auth & Firestore Module -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            createUserWithEmailAndPassword,
+            signInWithEmailAndPassword,
+            signOut,
+            onAuthStateChanged,
+            updateProfile,
+            signInWithCustomToken
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            setDoc,
+            getDoc
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Environment variables provided by the collaborative runtime
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+        let auth = null;
+        let db = null;
+
+        if (firebaseConfig) {
+            const app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+
+            // Attempt custom token sign-in if available
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                signInWithCustomToken(auth, __initial_auth_token).catch(() => {});
+            }
+
+            onAuthStateChanged(auth, async (user) => {
+                const loginBtn = document.getElementById('headerLoginBtn');
+                const profileWrapper = document.getElementById('userProfileWrapper');
+                const headerUserName = document.getElementById('headerUserName');
+                const headerAvatar = document.getElementById('headerAvatar');
+                const dropdownUserName = document.getElementById('dropdownUserName');
+                const dropdownUserEmail = document.getElementById('dropdownUserEmail');
+                const dropdownUserPhone = document.getElementById('dropdownUserPhone');
+
+                if (user && !user.isAnonymous) {
+                    let displayName = user.displayName || 'ব্যবহারকারী';
+                    let phone = 'যোগ করা হয়নি';
+
+                    try {
+                        const profileRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'info');
+                        const snap = await getDoc(profileRef);
+                        if (snap.exists()) {
+                            const data = snap.data();
+                            if (data.name) displayName = data.name;
+                            if (data.phone) phone = data.phone;
+                        }
+                    } catch (e) {
+                        // Ignore read errors gracefully
+                    }
+
+                    loginBtn.classList.add('hidden');
+                    profileWrapper.classList.remove('hidden');
+                    headerUserName.textContent = displayName;
+                    headerAvatar.textContent = displayName.trim().charAt(0).toUpperCase();
+                    dropdownUserName.textContent = displayName;
+                    dropdownUserEmail.textContent = user.email || '';
+                    dropdownUserPhone.textContent = `ফোন: ${phone}`;
+                    closeAuthModal();
+                } else {
+                    loginBtn.classList.remove('hidden');
+                    profileWrapper.classList.add('hidden');
+                    document.getElementById('profileDropdown').classList.add('hidden');
+                }
+            });
+        }
+
+        function showAuthMessage(msg, isError = true) {
+            const box = document.getElementById('authMessageBox');
+            box.textContent = msg;
+            box.className = `rounded-xl p-3 text-xs font-medium border ${
+                isError
+                    ? 'bg-rose-500/15 border-rose-500/30 text-rose-200'
+                    : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-200'
+            }`;
+            box.classList.remove('hidden');
+        }
+
+        function translateFirebaseError(code) {
+            switch (code) {
+                case 'auth/invalid-email': return 'সঠিক জিমেইল / ইমেইল ঠিকানা লিখুন।';
+                case 'auth/user-not-found':
+                case 'auth/wrong-password':
+                case 'auth/invalid-credential': return 'ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।';
+                case 'auth/email-already-in-use': return 'এই ইমেইল দিয়ে আগেই একটি অ্যাকাউন্ট তৈরি করা হয়েছে।';
+                case 'auth/weak-password': return 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।';
+                case 'auth/too-many-requests': return 'অনেকবার ভুল চেষ্টা করা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।';
+                default: return 'কোনো একটি সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।';
+            }
+        }
+
+        window.openAuthModal = function(tab = 'login') {
+            const modal = document.getElementById('authModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            switchAuthTab(tab);
+        };
+
+        window.closeAuthModal = function() {
+            const modal = document.getElementById('authModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('authMessageBox').classList.add('hidden');
+        };
+
+        window.switchAuthTab = function(tab) {
+            const loginForm = document.getElementById('loginForm');
+            const signupForm = document.getElementById('signupForm');
+            const tabLogin = document.getElementById('authTabLogin');
+            const tabSignup = document.getElementById('authTabSignup');
+            document.getElementById('authMessageBox').classList.add('hidden');
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                signupForm.classList.add('hidden');
+                tabLogin.className = 'py-2 rounded-xl text-sm font-semibold transition-all bg-indigo-600 text-white shadow';
+                tabSignup.className = 'py-2 rounded-xl text-sm font-semibold transition-all text-slate-400 hover:text-white';
+            } else {
+                loginForm.classList.add('hidden');
+                signupForm.classList.remove('hidden');
+                tabSignup.className = 'py-2 rounded-xl text-sm font-semibold transition-all bg-purple-600 text-white shadow';
+                tabLogin.className = 'py-2 rounded-xl text-sm font-semibold transition-all text-slate-400 hover:text-white';
+            }
+        };
+
+        window.togglePasswordVisibility = function(inputId, btn) {
+            const input = document.getElementById(inputId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.textContent = 'লুকান';
+            } else {
+                input.type = 'password';
+                btn.textContent = 'দেখুন';
+            }
+        };
+
+        window.toggleProfileDropdown = function() {
+            document.getElementById('profileDropdown').classList.toggle('hidden');
+        };
+
+        window.handleLoginSubmit = async function(e) {
+            e.preventDefault();
+            if (!auth) {
+                showAuthMessage('Firebase কনফিগারেশন পাওয়া যায়নি।');
+                return;
+            }
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const btn = document.getElementById('loginSubmitBtn');
+
+            btn.disabled = true;
+            btn.textContent = 'লগইন হচ্ছে...';
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                showAuthMessage('সফলভাবে লগইন হয়েছে!', false);
+                if (typeof window.showToast === 'function') window.showToast('সফলভাবে লগইন হয়েছে!');
+            } catch (err) {
+                showAuthMessage(translateFirebaseError(err.code), true);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'লগইন করুন';
+            }
+        };
+
+        window.handleSignupSubmit = async function(e) {
+            e.preventDefault();
+            if (!auth || !db) {
+                showAuthMessage('Firebase কনফিগারেশন পাওয়া যায়নি।');
+                return;
+            }
+            const name = document.getElementById('signupName').value.trim();
+            const email = document.getElementById('signupEmail').value.trim();
+            const phone = document.getElementById('signupPhone').value.trim();
+            const password = document.getElementById('signupPassword').value;
+            const btn = document.getElementById('signupSubmitBtn');
+
+            if (!/^01[3-9]\d{8}$/.test(phone)) {
+                showAuthMessage('সঠিক বাংলাদেশী ফোন নাম্বার লিখুন (যেমন: 017XXXXXXXX)।', true);
+                return;
+            }
+            if (password.length < 6) {
+                showAuthMessage('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।', true);
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'অ্যাকাউন্ট তৈরি হচ্ছে...';
+            try {
+                const cred = await createUserWithEmailAndPassword(auth, email, password);
+                await updateProfile(cred.user, { displayName: name });
+                await setDoc(doc(db, 'artifacts', appId, 'users', cred.user.uid, 'profile', 'info'), {
+                    name,
+                    email,
+                    phone,
+                    createdAt: new Date().toISOString()
+                });
+                showAuthMessage('অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে!', false);
+                if (typeof window.showToast === 'function') window.showToast(`স্বাগতম, ${name}!`);
+            } catch (err) {
+                showAuthMessage(translateFirebaseError(err.code), true);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'অ্যাকাউন্ট তৈরি করুন';
+            }
+        };
+
+        window.handleLogout = async function() {
+            if (!auth) return;
+            await signOut(auth);
+            if (typeof window.showToast === 'function') window.showToast('সফলভাবে লগআউট হয়েছে।');
+        };
+    </script>
+
+    <script>
+        // --- Bengali Digit Converter ---
+        const bnDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+        function toBnNumber(num) {
+            return num.toString().replace(/\d/g, d => bnDigits[d]);
+        }
+
+        // --- App State ---
+        const synth = window.speechSynthesis;
+        let voices = [];
+        let isSpeaking = false;
+        let isPaused = false;
+        let historyList = JSON.parse(localStorage.getItem('vocalis_bn_history') || '[]');
+        let clonedVoices = JSON.parse(localStorage.getItem('vocalis_bn_clones') || '[]');
+
+        // Cloning sample state (in-memory Blob URL for current session)
+        let currentSampleUrl = null;
+        let currentSampleLabel = '';
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        let isRecording = false;
+        let recordInterval = null;
+        let recordSeconds = 0;
+        let selectedCloneTone = 'গম্ভীর';
+
+        // --- Sample Scripts in Bengali ---
+        const SAMPLES = {
+            story: 'এক শান্ত সন্ধ্যায় গ্রামের ছোট্ট নদীর পাড়ে বসে রাফি আকাশের তারা দেখছিল। দূর থেকে ভেসে আসছিল বাঁশির মিষ্টি সুর, আর বাতাসে ছিল শিউলি ফুলের হালকা গন্ধ। ঠিক তখনই তার মনে হলো, জীবনের সবচেয়ে সুন্দর মুহূর্তগুলো আসলেই খুব সাধারণ।',
+            news: 'শুভ সকাল। স্বাগতম আমাদের আজকের বিশেষ সংবাদ বুলেটিনে। প্রযুক্তির অভাবনীয় উন্নতির ফলে এখন বাংলা ভাষাতেও কৃত্রিম বুদ্ধিমত্তা ব্যবহার করে অত্যন্ত স্পষ্ট ও প্রাকৃতিক কণ্ঠস্বর তৈরি করা সম্ভব হচ্ছে।',
+            promo: 'আপনার ভিডিও, পডকাস্ট কিংবা বিজ্ঞাপনের জন্য খুঁজছেন দারুণ একটি কণ্ঠস্বর? আজই ব্যবহার করুন ভোকালিস বাংলা স্টুডিও! মুহূর্তেই যেকোনো লেখা থেকে তৈরি করুন প্রফেশনাল অডিও—কোনো ঝামেলা ছাড়াই!'
+        };
+
+        // --- Voice Style Presets ---
+        const STYLE_PRESETS = {
+            storyteller: { label: 'গল্পকার', rate: 0.9, pitch: 0.9 },
+            serious:     { label: 'গম্ভীর', rate: 0.9, pitch: 0.7 },
+            cheerful:    { label: 'হাসিখুশি', rate: 1.1, pitch: 1.2 },
+            fast:        { label: 'দ্রুতগতি', rate: 1.4, pitch: 1.0 }
+        };
+
+        const TONE_DEFAULTS = {
+            'গম্ভীর':   { pitch: 0.8, rate: 0.9 },
+            'প্রাণবন্ত': { pitch: 1.2, rate: 1.1 },
+            'শান্ত':    { pitch: 0.9, rate: 0.8 },
+            'নাটকীয়':  { pitch: 1.1, rate: 0.9 }
+        };
+
+        // --- DOM Elements ---
+        const scriptInput = document.getElementById('scriptInput');
+        const charCounter = document.getElementById('charCounter');
+        const wordCounter = document.getElementById('wordCounter');
+        const langBadge = document.getElementById('langBadge');
+        const voiceSelect = document.getElementById('voiceSelect');
+        const rateSlider = document.getElementById('rateSlider');
+        const pitchSlider = document.getElementById('pitchSlider');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const rateLabel = document.getElementById('rateLabel');
+        const pitchLabel = document.getElementById('pitchLabel');
+        const volumeLabel = document.getElementById('volumeLabel');
+        const statusIndicator = document.getElementById('statusIndicator');
+        const statusText = document.getElementById('statusText');
+        const activeVoiceBadge = document.getElementById('activeVoiceBadge');
+        const activeVoiceTypeBadge = document.getElementById('activeVoiceTypeBadge');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const pauseBtnText = document.getElementById('pauseBtnText');
+        const stopBtn = document.getElementById('stopBtn');
+        const historyContainer = document.getElementById('historyContainer');
+        const canvas = document.getElementById('waveformCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Clone Tab DOM
+        const cloneNameInput = document.getElementById('cloneNameInput');
+        const clonePitchSlider = document.getElementById('clonePitchSlider');
+        const cloneRateSlider = document.getElementById('cloneRateSlider');
+        const clonePitchLabel = document.getElementById('clonePitchLabel');
+        const cloneRateLabel = document.getElementById('cloneRateLabel');
+        const cloneConsent = document.getElementById('cloneConsent');
+        const savedClonesContainer = document.getElementById('savedClonesContainer');
+        const clonedCountBadge = document.getElementById('clonedCountBadge');
+        const savedClonesLabel = document.getElementById('savedClonesLabel');
+
+        // --- Toast Helper ---
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            const toastDot = document.getElementById('toastDot');
+            toastMsg.textContent = msg;
+            toastDot.className = `w-2.5 h-2.5 rounded-full ${isError ? 'bg-rose-400' : 'bg-emerald-400'}`;
+            toast.classList.remove('hidden', 'translate-y-4', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => toast.classList.add('hidden'), 300);
+            }, 3000);
+        }
+
+        // --- Tab Navigation ---
+        function switchTab(tab) {
+            const ttsView = document.getElementById('tabContentTTS');
+            const cloneView = document.getElementById('tabContentClone');
+            const btnTTS = document.getElementById('tabBtnTTS');
+            const btnClone = document.getElementById('tabBtnClone');
+
+            const activeClasses = 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg shadow-indigo-500/25';
+            const inactiveClasses = 'text-slate-300 hover:text-white hover:bg-white/5';
+
+            if (tab === 'tts') {
+                ttsView.classList.remove('hidden');
+                cloneView.classList.add('hidden');
+                btnTTS.className = `flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${activeClasses}`;
+                btnClone.className = `flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${inactiveClasses}`;
+                resizeCanvas();
+            } else {
+                ttsView.classList.add('hidden');
+                cloneView.classList.remove('hidden');
+                btnClone.className = `flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${activeClasses}`;
+                btnTTS.className = `flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${inactiveClasses}`;
+                renderSavedClones();
+            }
+        }
+
+        // --- Load Voices (Cloned Voices + Bengali Priority + Others) ---
+        function loadVoices() {
+            voices = synth.getVoices();
+            const previousVal = voiceSelect.value;
+            voiceSelect.innerHTML = '';
+
+            // 1. Custom Cloned Voices group
+            if (clonedVoices.length > 0) {
+                const cloneGroup = document.createElement('optgroup');
+                cloneGroup.label = '★ আপনার ক্লোনড ভয়েসসমূহ';
+                clonedVoices.forEach(c => {
+                    const opt = document.createElement('option');
+                    opt.value = `clone:${c.id}`;
+                    opt.textContent = `${c.name} — ক্লোনড ভয়েস (${c.tone})`;
+                    cloneGroup.appendChild(opt);
+                });
+                voiceSelect.appendChild(cloneGroup);
+            }
+
+            // 2. Browser Speech Voices
+            const bnVoices = voices.filter(v => v.lang.toLowerCase().startsWith('bn'));
+            const hiVoices = voices.filter(v => v.lang.toLowerCase().startsWith('hi'));
+            const enVoices = voices.filter(v => v.lang.toLowerCase().startsWith('en'));
+            const otherVoices = voices.filter(v =>
+                !v.lang.toLowerCase().startsWith('bn') &&
+                !v.lang.toLowerCase().startsWith('hi') &&
+                !v.lang.toLowerCase().startsWith('en')
+            );
+
+            const appendGroup = (label, list) => {
+                if (!list.length) return;
+                const optgroup = document.createElement('optgroup');
+                optgroup.label = label;
+                list.forEach(v => {
+                    const opt = document.createElement('option');
+                    opt.value = v.name;
+                    opt.textContent = `${v.name} (${v.lang})`;
+                    optgroup.appendChild(opt);
+                });
+                voiceSelect.appendChild(optgroup);
+            };
+
+            appendGroup('বাংলা ভয়েস (Bengali)', bnVoices);
+            appendGroup('হিন্দি ভয়েস (Fallback)', hiVoices);
+            appendGroup('ইংরেজি ভয়েস (English)', enVoices);
+            appendGroup('অন্যান্য ভাষা', otherVoices);
+
+            if (previousVal && [...voiceSelect.options].some(o => o.value === previousVal)) {
+                voiceSelect.value = previousVal;
+            } else if (bnVoices.length > 0) {
+                voiceSelect.value = bnVoices[0].name;
+            }
+            updateActiveVoiceBadge();
+        }
+
+        function updateActiveVoiceBadge() {
+            const val = voiceSelect.value;
+            if (val && val.startsWith('clone:')) {
+                const id = val.replace('clone:', '');
+                const clone = clonedVoices.find(c => String(c.id) === id);
+                if (clone) {
+                    activeVoiceBadge.textContent = clone.name;
+                    activeVoiceTypeBadge.classList.remove('hidden');
+                    // Sync sliders to cloned profile
+                    pitchSlider.value = clone.pitch;
+                    rateSlider.value = clone.rate;
+                    updateSliderLabels();
+                    return;
+                }
+            }
+            activeVoiceTypeBadge.classList.add('hidden');
+            activeVoiceBadge.textContent = val || 'ডিফল্ট ভয়েস';
+        }
+
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = loadVoices;
+        }
+        loadVoices();
+        voiceSelect.addEventListener('change', updateActiveVoiceBadge);
+
+        // --- Textarea Metrics ---
+        function updateMetrics() {
+            const text = scriptInput.value;
+            const len = text.length;
+            const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+            charCounter.textContent = toBnNumber(len.toLocaleString('en-US'));
+            wordCounter.textContent = `${toBnNumber(words)} শব্দ`;
+
+            if (!text.trim()) {
+                langBadge.textContent = 'ভাষা: অটো-ডিটেক্ট';
+            } else if (/[\u0980-\u09FF]/.test(text)) {
+                langBadge.textContent = 'ভাষা: বাংলা শনাক্ত হয়েছে';
+            } else {
+                langBadge.textContent = 'ভাষা: ইংরেজি / অন্যান্য';
+            }
+        }
+        scriptInput.addEventListener('input', updateMetrics);
+
+        function loadSample(key) {
+            scriptInput.value = SAMPLES[key] || '';
+            updateMetrics();
+            showToast('নমুনা লেখা লোড করা হয়েছে!');
+        }
+
+        function clearScript() {
+            scriptInput.value = '';
+            updateMetrics();
+        }
+
+        // --- Sliders & Style Presets ---
+        function updateSliderLabels() {
+            rateLabel.textContent = `${toBnNumber(parseFloat(rateSlider.value).toFixed(1))}x`;
+            pitchLabel.textContent = toBnNumber(parseFloat(pitchSlider.value).toFixed(1));
+            volumeLabel.textContent = `${toBnNumber(Math.round(parseFloat(volumeSlider.value) * 100))}%`;
+        }
+        rateSlider.addEventListener('input', updateSliderLabels);
+        pitchSlider.addEventListener('input', updateSliderLabels);
+        volumeSlider.addEventListener('input', updateSliderLabels);
+
+        clonePitchSlider.addEventListener('input', () => {
+            clonePitchLabel.textContent = toBnNumber(parseFloat(clonePitchSlider.value).toFixed(1));
+        });
+        cloneRateSlider.addEventListener('input', () => {
+            cloneRateLabel.textContent = `${toBnNumber(parseFloat(cloneRateSlider.value).toFixed(1))}x`;
+        });
+
+        function applyStyle(styleKey) {
+            const preset = STYLE_PRESETS[styleKey];
+            if (!preset) return;
+            rateSlider.value = preset.rate;
+            pitchSlider.value = preset.pitch;
+            updateSliderLabels();
+
+            document.querySelectorAll('.style-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-500', 'bg-indigo-500/20', 'text-indigo-200');
+            });
+            const activeBtn = document.querySelector(`[data-style="${styleKey}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('border-indigo-500', 'bg-indigo-500/20', 'text-indigo-200');
+            }
+            showToast(`"${preset.label}" স্টাইল প্রিসেট প্রয়োগ করা হয়েছে`);
+        }
+
+        function resetSettings() {
+            rateSlider.value = 1.0;
+            pitchSlider.value = 1.0;
+            volumeSlider.value = 1.0;
+            updateSliderLabels();
+            document.querySelectorAll('.style-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-500', 'bg-indigo-500/20', 'text-indigo-200');
+            });
+            showToast('সেটিংস রিসেট করা হয়েছে');
+        }
+
+        // --- Playback State UI ---
+        function setStatus(state) {
+            if (state === 'speaking') {
+                isSpeaking = true;
+                isPaused = false;
+                statusIndicator.className = 'w-2 h-2 rounded-full bg-indigo-400 animate-ping';
+                statusText.textContent = 'ভয়েস প্লে হচ্ছে...';
+                statusText.className = 'font-medium text-indigo-300';
+                pauseBtn.disabled = false;
+                pauseBtnText.textContent = 'বিরতি';
+                stopBtn.disabled = false;
+            } else if (state === 'paused') {
+                isPaused = true;
+                statusIndicator.className = 'w-2 h-2 rounded-full bg-amber-400';
+                statusText.textContent = 'বিরতি অবস্থায় আছে';
+                statusText.className = 'font-medium text-amber-300';
+                pauseBtn.disabled = false;
+                pauseBtnText.textContent = 'চালু করুন';
+                stopBtn.disabled = false;
+            } else {
+                isSpeaking = false;
+                isPaused = false;
+                statusIndicator.className = 'w-2 h-2 rounded-full bg-slate-500';
+                statusText.textContent = 'প্রস্তুত — ভয়েস প্লে করার জন্য নিচের বাটনে ক্লিক করুন';
+                statusText.className = 'font-medium text-slate-300';
+                pauseBtn.disabled = true;
+                pauseBtnText.textContent = 'বিরতি';
+                stopBtn.disabled = true;
+            }
+        }
+
+        // --- Web Speech API Generate & Play ---
+        function generateAndPlay(customText = null) {
+            const text = (customText !== null ? customText : scriptInput.value).trim();
+            if (!text) {
+                showToast('অনুগ্রহ করে আগে কিছু লেখা দিন!', true);
+                return;
+            }
+
+            if (synth.speaking) synth.cancel();
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            const selectedVal = voiceSelect.value;
+            let voiceDisplayName = 'ডিফল্ট বাংলা ভয়েস';
+
+            if (selectedVal && selectedVal.startsWith('clone:')) {
+                const clone = clonedVoices.find(c => `clone:${c.id}` === selectedVal);
+                const bnFallback = voices.find(v => v.lang.toLowerCase().startsWith('bn'));
+                if (bnFallback) {
+                    utterance.voice = bnFallback;
+                    utterance.lang = bnFallback.lang;
+                } else {
+                    utterance.lang = 'bn-BD';
+                }
+                voiceDisplayName = clone ? `${clone.name} (ক্লোনড)` : 'ক্লোনড ভয়েস';
+            } else {
+                const selectedVoice = voices.find(v => v.name === selectedVal);
+                if (selectedVoice) {
+                    utterance.voice = selectedVoice;
+                    utterance.lang = selectedVoice.lang;
+                    voiceDisplayName = selectedVoice.name;
+                } else {
+                    utterance.lang = 'bn-BD';
+                }
+            }
+
+            utterance.rate = parseFloat(rateSlider.value);
+            utterance.pitch = parseFloat(pitchSlider.value);
+            utterance.volume = parseFloat(volumeSlider.value);
+
+            utterance.onstart = () => setStatus('speaking');
+            utterance.onend = () => setStatus('idle');
+            utterance.onerror = () => {
+                setStatus('idle');
+                showToast('ভয়েস প্লে করতে সমস্যা হয়েছে। অন্য একটি ভয়েস চেষ্টা করুন।', true);
+            };
+
+            synth.speak(utterance);
+
+            if (customText === null) {
+                saveToHistory(text, voiceDisplayName);
+            }
+        }
+
+        function togglePauseResume() {
+            if (!synth.speaking) return;
+            if (isPaused) {
+                synth.resume();
+                setStatus('speaking');
+            } else {
+                synth.pause();
+                setStatus('paused');
+            }
+        }
+
+        function stopSpeech() {
+            synth.cancel();
+            setStatus('idle');
+        }
+
+        // --- History Management ---
+        function saveToHistory(text, voiceName) {
+            const item = {
+                id: Date.now(),
+                text,
+                voice: voiceName,
+                time: new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })
+            };
+            historyList.unshift(item);
+            localStorage.setItem('vocalis_bn_history', JSON.stringify(historyList));
+            renderHistory();
+        }
+
+        function renderHistory() {
+            if (!historyList.length) {
+                historyContainer.innerHTML = `<div class="text-center py-8 text-xs text-slate-500">এখনও কোনো ভয়েস তৈরি করা হয়নি।</div>`;
+                return;
+            }
+            historyContainer.innerHTML = historyList.map(item => `
+                <div class="glass-card rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-indigo-500/30 transition-all">
+                    <div class="min-w-0 flex-1 space-y-1">
+                        <p class="text-sm text-slate-200 line-clamp-2">${item.text}</p>
+                        <p class="text-[11px] text-slate-500">${item.voice} • ${item.time}</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="replayItem(${item.id})" class="px-3 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/30 text-indigo-300 text-xs font-medium border border-indigo-500/20 transition-colors">
+                            পুনরায় প্লে
+                        </button>
+                        <button onclick="deleteItem(${item.id})" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs border border-rose-500/20 transition-colors">
+                            মুছুন
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function replayItem(id) {
+            const found = historyList.find(i => i.id === id);
+            if (!found) return;
+            scriptInput.value = found.text;
+            updateMetrics();
+            generateAndPlay(found.text);
+        }
+
+        function deleteItem(id) {
+            historyList = historyList.filter(i => i.id !== id);
+            localStorage.setItem('vocalis_bn_history', JSON.stringify(historyList));
+            renderHistory();
+        }
+
+        function clearHistory() {
+            historyList = [];
+            localStorage.setItem('vocalis_bn_history', JSON.stringify(historyList));
+            renderHistory();
+            showToast('সব ইতিহাস মুছে ফেলা হয়েছে');
+        }
+
+        // ==================== VOICE CLONING LOGIC ====================
+        function selectCloneTone(tone) {
+            selectedCloneTone = tone;
+            document.querySelectorAll('.tone-btn').forEach(btn => {
+                if (btn.dataset.tone === tone) {
+                    btn.className = 'tone-btn px-3 py-2 rounded-xl text-xs font-medium bg-purple-600/25 border border-purple-500 text-purple-200 transition-all';
+                } else {
+                    btn.className = 'tone-btn px-3 py-2 rounded-xl text-xs font-medium bg-obsidian-900 border border-white/10 text-slate-300 hover:border-purple-500/50 transition-all';
+                }
+            });
+            const def = TONE_DEFAULTS[tone];
+            if (def) {
+                clonePitchSlider.value = def.pitch;
+                cloneRateSlider.value = def.rate;
+                clonePitchLabel.textContent = toBnNumber(def.pitch.toFixed(1));
+                cloneRateLabel.textContent = `${toBnNumber(def.rate.toFixed(1))}x`;
+            }
+        }
+
+        // Drag & Drop support
+        const dropZone = document.getElementById('dropZone');
+        ['dragenter', 'dragover'].forEach(evtName => {
+            dropZone.addEventListener(evtName, e => {
+                e.preventDefault();
+                dropZone.classList.add('border-purple-500', 'bg-purple-500/10');
+            });
+        });
+        ['dragleave', 'drop'].forEach(evtName => {
+            dropZone.addEventListener(evtName, e => {
+                e.preventDefault();
+                dropZone.classList.remove('border-purple-500', 'bg-purple-500/10');
+            });
+        });
+        dropZone.addEventListener('drop', e => {
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('audio/')) {
+                setSamplePreview(URL.createObjectURL(file), file.name);
+            } else {
+                showToast('অনুগ্রহ করে একটি বৈধ অডিও ফাইল (MP3/WAV/M4A) দিন।', true);
+            }
+        });
+
+        function handleAudioUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            setSamplePreview(URL.createObjectURL(file), file.name);
+        }
+
+        function setSamplePreview(url, label) {
+            if (currentSampleUrl) URL.revokeObjectURL(currentSampleUrl);
+            currentSampleUrl = url;
+            currentSampleLabel = label;
+            document.getElementById('sampleFileName').textContent = `✓ ${label}`;
+            const player = document.getElementById('sampleAudioPlayer');
+            player.src = url;
+            document.getElementById('samplePreviewBox').classList.remove('hidden');
+        }
+
+        function clearAudioSample() {
+            if (currentSampleUrl) URL.revokeObjectURL(currentSampleUrl);
+            currentSampleUrl = null;
+            currentSampleLabel = '';
+            document.getElementById('sampleAudioPlayer').src = '';
+            document.getElementById('samplePreviewBox').classList.add('hidden');
+            document.getElementById('audioFileInput').value = '';
+        }
+
+        // MediaRecorder Microphone Recording
+        async function toggleMicRecording() {
+            const recordBtnLabel = document.getElementById('recordBtnLabel');
+            const recordTimer = document.getElementById('recordTimer');
+            const recordDot = document.getElementById('recordDot');
+
+            if (!isRecording) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    recordedChunks = [];
+                    mediaRecorder = new MediaRecorder(stream);
+
+                    mediaRecorder.ondataavailable = e => {
+                        if (e.data.size > 0) recordedChunks.push(e.data);
+                    };
+                    mediaRecorder.onstop = () => {
+                        const blob = new Blob(recordedChunks, { type: 'audio/webm' });
+                        const url = URL.createObjectURL(blob);
+                        setSamplePreview(url, `মাইক্রোফোন রেকর্ডিং (${formatTime(recordSeconds)})`);
+                        stream.getTracks().forEach(t => t.stop());
+                    };
+
+                    mediaRecorder.start();
+                    isRecording = true;
+                    recordSeconds = 0;
+                    recordTimer.textContent = '00:00';
+                    recordTimer.classList.remove('hidden');
+                    recordBtnLabel.textContent = 'রেকর্ডিং থামান';
+                    recordDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping';
+
+                    recordInterval = setInterval(() => {
+                        recordSeconds++;
+                        recordTimer.textContent = formatTime(recordSeconds);
+                    }, 1000);
+                } catch (err) {
+                    showToast('মাইক্রোফোন অ্যাক্সেস পাওয়া যায়নি। ব্রাউজার পারমিশন চেক করুন।', true);
+                }
+            } else {
+                isRecording = false;
+                clearInterval(recordInterval);
+                if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                    mediaRecorder.stop();
+                }
+                recordTimer.classList.add('hidden');
+                recordBtnLabel.textContent = 'মাইক্রোফোন রেকর্ড শুরু করুন';
+                recordDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-400';
+            }
+        }
+
+        function formatTime(sec) {
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        // Multi-step Voice Cloning Progress Animation & Save
+        function startVoiceCloning() {
+            const name = cloneNameInput.value.trim();
+            if (!name) {
+                showToast('অনুগ্রহ করে ভয়েসের একটি নাম দিন।', true);
+                cloneNameInput.focus();
+                return;
+            }
+            if (!currentSampleLabel) {
+                showToast('অনুগ্রহ করে একটি অডিও স্যাম্পল আপলোড বা রেকর্ড করুন।', true);
+                return;
+            }
+            if (!cloneConsent.checked) {
+                showToast('ভয়েস ক্লোন করার আগে সম্মতি নিশ্চিতকরণে টিক দিন।', true);
+                return;
+            }
+
+            const btn = document.getElementById('createCloneBtn');
+            const box = document.getElementById('cloningProgressBox');
+            const stepText = document.getElementById('cloningStepText');
+            const percent = document.getElementById('cloningPercent');
+            const bar = document.getElementById('cloningProgressBar');
+
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+            box.classList.remove('hidden');
+
+            const steps = [
+                { p: 30, text: 'অডিও বিশ্লেষণ করা হচ্ছে...' },
+                { p: 68, text: 'ভয়েস প্রোফাইল তৈরি হচ্ছে...' },
+                { p: 100, text: 'সংরক্ষণ সম্পন্ন হচ্ছে...' }
+            ];
+
+            let i = 0;
+            function runStep() {
+                if (i >= steps.length) {
+                    const newClone = {
+                        id: Date.now(),
+                        name,
+                        tone: selectedCloneTone,
+                        pitch: parseFloat(clonePitchSlider.value),
+                        rate: parseFloat(cloneRateSlider.value),
+                        sampleName: currentSampleLabel,
+                        createdAt: new Date().toLocaleDateString('bn-BD')
+                    };
+                    clonedVoices.unshift(newClone);
+                    localStorage.setItem('vocalis_bn_clones', JSON.stringify(clonedVoices));
+
+                    // Reset form
+                    cloneNameInput.value = '';
+                    cloneConsent.checked = false;
+                    clearAudioSample();
+
+                    setTimeout(() => {
+                        box.classList.add('hidden');
+                        bar.style.width = '0%';
+                        btn.disabled = false;
+                        btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                        updateClonedCounts();
+                        renderSavedClones();
+                        loadVoices();
+                        showToast(`"${newClone.name}" সফলভাবে ক্লোন ও সংরক্ষণ করা হয়েছে!`);
+                    }, 400);
+                    return;
+                }
+
+                stepText.textContent = steps[i].text;
+                percent.textContent = `${toBnNumber(steps[i].p)}%`;
+                bar.style.width = `${steps[i].p}%`;
+                i++;
+                setTimeout(runStep, 850);
+            }
+            runStep();
+        }
+
+        function updateClonedCounts() {
+            const countText = toBnNumber(clonedVoices.length);
+            clonedCountBadge.textContent = countText;
+            savedClonesLabel.textContent = `${countText} টি`;
+        }
+
+        function renderSavedClones() {
+            updateClonedCounts();
+            if (!clonedVoices.length) {
+                savedClonesContainer.innerHTML = `
+                    <div class="text-center py-10 text-xs text-slate-500 space-y-2">
+                        <p>এখনও কোনো ক্লোনড ভয়েস সংরক্ষণ করা হয়নি।</p>
+                        <p>বাম পাশের ফর্ম পূরণ করে আপনার প্রথম ভয়েস তৈরি করুন!</p>
+                    </div>`;
+                return;
+            }
+            savedClonesContainer.innerHTML = clonedVoices.map(c => `
+                <div class="glass-card rounded-2xl p-4 border border-purple-500/20 hover:border-purple-500/40 transition-all space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h3 class="text-sm font-bold text-white">${c.name}</h3>
+                                <span class="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-500/30">ক্লোনড</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-1">
+                                ধরণ: <span class="text-indigo-300">${c.tone}</span> • পিচ: ${toBnNumber(c.pitch)} • গতি: ${toBnNumber(c.rate)}x
+                            </p>
+                        </div>
+                        <button onclick="deleteClone(${c.id})" class="text-xs text-rose-300 hover:text-rose-200 px-2 py-1 rounded-lg bg-rose-500/10 border border-rose-500/20">
+                            মুছুন
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="testCloneVoice(${c.id})" class="flex-1 py-2 px-3 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-xs font-medium text-slate-200 border border-white/10 transition-colors">
+                            ▶ টেস্ট প্লে
+                        </button>
+                        <button onclick="useCloneInTTS(${c.id})" class="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-indigo-600/80 to-purple-600/80 hover:from-indigo-500 hover:to-purple-500 text-xs font-semibold text-white transition-all">
+                            TTS-এ ব্যবহার করুন
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function testCloneVoice(id) {
+            const clone = clonedVoices.find(c => c.id === id);
+            if (!clone) return;
+            if (synth.speaking) synth.cancel();
+            const testUtter = new SpeechSynthesisUtterance(`নমস্কার! আমি ${clone.name}। আপনার ভোকালিস বাংলা স্টুডিওতে আপনাকে স্বাগতম।`);
+            const bnVoice = voices.find(v => v.lang.toLowerCase().startsWith('bn'));
+            if (bnVoice) {
+                testUtter.voice = bnVoice;
+                testUtter.lang = bnVoice.lang;
+            } else {
+                testUtter.lang = 'bn-BD';
+            }
+            testUtter.pitch = clone.pitch;
+            testUtter.rate = clone.rate;
+            synth.speak(testUtter);
+            showToast(`"${clone.name}" ভয়েস টেস্ট প্লে হচ্ছে...`);
+        }
+
+        function useCloneInTTS(id) {
+            const clone = clonedVoices.find(c => c.id === id);
+            if (!clone) return;
+            loadVoices();
+            voiceSelect.value = `clone:${clone.id}`;
+            updateActiveVoiceBadge();
+            switchTab('tts');
+            showToast(`TTS-এ "${clone.name}" নির্বাচন করা হয়েছে!`);
+        }
+
+        function deleteClone(id) {
+            clonedVoices = clonedVoices.filter(c => c.id !== id);
+            localStorage.setItem('vocalis_bn_clones', JSON.stringify(clonedVoices));
+            renderSavedClones();
+            loadVoices();
+            showToast('ক্লোনড ভয়েস মুছে ফেলা হয়েছে');
+        }
+
+        // --- Animated Canvas Waveform Visualizer ---
+        let wavePhase = 0;
+        function resizeCanvas() {
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        function drawWaveform() {
+            const rect = canvas.getBoundingClientRect();
+            const width = rect.width;
+            const height = rect.height;
+            if (width > 0 && height > 0) {
+                ctx.clearRect(0, 0, width, height);
+
+                const bars = Math.max(28, Math.floor(width / 12));
+                const barWidth = 4;
+                const gap = (width - bars * barWidth) / (bars - 1);
+                const active = isSpeaking && !isPaused;
+
+                for (let i = 0; i < bars; i++) {
+                    const norm = i / bars;
+                    const centerWeight = Math.sin(norm * Math.PI);
+                    let amp;
+                    if (active) {
+                        amp = (Math.sin(wavePhase + i * 0.45) * 0.5 + 0.5) * (height * 0.72) * (0.35 + centerWeight * 0.65) + 6;
+                    } else {
+                        amp = 6 + Math.sin(wavePhase * 0.5 + i * 0.3) * 3 * centerWeight;
+                    }
+
+                    const x = i * (barWidth + gap);
+                    const y = (height - amp) / 2;
+
+                    const grad = ctx.createLinearGradient(0, y, 0, y + amp);
+                    if (active) {
+                        grad.addColorStop(0, '#38bdf8');
+                        grad.addColorStop(0.5, '#818cf8');
+                        grad.addColorStop(1, '#c084fc');
+                    } else {
+                        grad.addColorStop(0, 'rgba(99, 102, 241, 0.35)');
+                        grad.addColorStop(1, 'rgba(168, 85, 247, 0.25)');
+                    }
+
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.roundRect(x, y, barWidth, amp, 999);
+                    ctx.fill();
+                }
+                wavePhase += active ? 0.14 : 0.03;
+            }
+            requestAnimationFrame(drawWaveform);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            drawWaveform();
+            renderHistory();
+            renderSavedClones();
+            updateMetrics();
+            updateSliderLabels();
+            loadVoices();
+        };
+    </script>
+</body>
+</html>
